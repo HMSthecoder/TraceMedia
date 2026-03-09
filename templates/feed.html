@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Feed – TraceMedia{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-12" style="max-width:470px;">
+
+    {% if posts %}
+    {% for post in posts %}
+    <div class="tm-post">
+      <!-- Header -->
+      <div class="tm-post-header">
+        <div class="tm-avatar">{{ post['username'][0]|upper }}</div>
+        <a href="{{ url_for('profile', username=post['username']) }}" class="tm-post-username">
+          {{ post['username'] }}
+        </a>
+      </div>
+
+      <!-- Image -->
+      <img
+        src="{{ url_for('static', filename='watermarked/' + post['stored_name']) }}"
+        alt="{{ post['original_name'] }}"
+        class="tm-post-image"
+        loading="lazy"
+      />
+
+      <!-- Actions -->
+      <div class="tm-post-actions">
+        <button class="tm-action-btn" onclick="toggleLike({{ post['id'] }}, this)">
+          <i class="bi {% if post['id'] in liked_ids %}bi-heart-fill text-danger{% else %}bi-heart{% endif %}"></i>
+          <span class="like-count">{% if post['like_count'] > 0 %}{{ post['like_count'] }} {{ 'like' if post['like_count'] == 1 else 'likes' }}{% endif %}</span>
+        </button>
+        <button class="tm-provenance-btn" onclick="checkProvenance({{ post['id'] }})">
+          <i class="bi bi-shield-check"></i> Content Provenance
+        </button>
+      </div>
+
+      <!-- Caption -->
+      {% if post['caption'] %}
+      <div class="tm-post-caption">
+        <strong>{{ post['username'] }}</strong>{{ post['caption'] }}
+      </div>
+      {% endif %}
+
+      <!-- Timestamp -->
+      <div class="tm-post-time">{{ time_ago(post['uploaded_at']) }}</div>
+    </div>
+    {% endfor %}
+
+    {% else %}
+    <div class="tm-empty">
+      <i class="bi bi-camera d-block"></i>
+      <p>No posts yet. <a href="{{ url_for('create_post') }}">Share your first photo</a>.</p>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}

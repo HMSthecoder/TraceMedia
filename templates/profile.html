@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ profile_user['username'] }} – TraceMedia{% endblock %}
+{% block content %}
+
+<!-- Profile Header -->
+<div class="tm-profile-header">
+  <div class="tm-profile-avatar">{{ profile_user['username'][0]|upper }}</div>
+  <div class="tm-profile-info">
+    <h2 class="tm-profile-username">{{ profile_user['username'] }}</h2>
+    <div class="tm-profile-stats">
+      <span><strong>{{ post_count }}</strong> {{ 'post' if post_count == 1 else 'posts' }}</span>
+    </div>
+    <p class="mb-0 small text-muted">
+      <i class="bi bi-calendar3 me-1"></i>Joined {{ profile_user['created_at'][:10] }}
+    </p>
+  </div>
+</div>
+
+<!-- Posts Grid -->
+{% if posts %}
+<div class="tm-profile-grid">
+  {% for post in posts %}
+  <div class="tm-profile-grid-item">
+    <img
+      src="{{ url_for('static', filename='watermarked/' + post['stored_name']) }}"
+      alt="{{ post['original_name'] }}"
+      loading="lazy"
+    />
+    <div class="tm-grid-overlay">
+      <span><i class="bi bi-heart-fill me-1"></i>{{ post['like_count'] }}</span>
+      <span class="prov-grid-btn" onclick="checkProvenance({{ post['id'] }})" style="cursor:pointer;">
+        <i class="bi bi-shield-check me-1"></i>Provenance
+      </span>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="tm-empty">
+  <i class="bi bi-camera d-block"></i>
+  {% if profile_user['id'] == session.get('user_id') %}
+  <p>You haven't posted anything yet. <a href="{{ url_for('create_post') }}">Share your first photo</a>.</p>
+  {% else %}
+  <p>No posts yet.</p>
+  {% endif %}
+</div>
+{% endif %}
+
+{% endblock %}

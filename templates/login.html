@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Login – TraceMedia{% endblock %}
+{% block content %}
+<div class="tm-auth-wrapper">
+  <div class="tm-auth-card">
+    <div class="tm-auth-logo"><i class="bi bi-shield-lock-fill"></i> TraceMedia</div>
+    <p class="tm-auth-sub">Sign in to see photos with verified content provenance.</p>
+    <form method="POST" autocomplete="off">
+      <input type="text" name="username" class="tm-input" placeholder="Username" required autofocus />
+      <input type="password" name="password" class="tm-input" placeholder="Password" required />
+      <button type="submit" class="tm-btn-primary">Log In</button>
+    </form>
+  </div>
+  <div class="tm-auth-footer">
+    Don't have an account? <a href="{{ url_for('register') }}">Sign up</a>
+  </div>
+</div>
+{% endblock %}

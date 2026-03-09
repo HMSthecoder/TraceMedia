@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Upload – TraceMedia{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7 col-lg-6">
+    <div class="card bg-dark border-secondary shadow">
+      <div class="card-body p-4">
+        <h3 class="mb-1">
+          <i class="bi bi-cloud-arrow-up-fill text-info"></i> Upload Image
+        </h3>
+        <p class="text-secondary mb-4">
+          Your image will be invisibly watermarked with your unique User&nbsp;ID
+          (<code>{{ session.get('user_id') }}</code>) using the DWT-DCT pipeline before storage.
+        </p>
+
+        <form method="POST" enctype="multipart/form-data" id="uploadForm">
+          <div class="mb-3">
+            <label class="form-label">Select image</label>
+            <input type="file" name="image" class="form-control" accept="image/*" required
+                   id="imageInput" />
+          </div>
+
+          <!-- Preview -->
+          <div class="mb-3 text-center d-none" id="previewWrap">
+            <img id="preview" class="img-fluid rounded border border-secondary" style="max-height:320px" />
+          </div>
+
+          <button type="submit" class="btn btn-info w-100 text-dark fw-semibold" id="submitBtn">
+            <i class="bi bi-upload me-1"></i>Upload &amp; Watermark
+          </button>
+        </form>
+
+        <div class="mt-4 p-3 rounded bg-black bg-opacity-25 small">
+          <h6 class="text-info mb-2">What happens on upload?</h6>
+          <ol class="mb-0 ps-3">
+            <li>Image bytes are buffered in server RAM (no raw disk write).</li>
+            <li>Your User ID is encoded with repetition-code ECC.</li>
+            <li>The Y channel undergoes 1-level Haar DWT.</li>
+            <li>8&times;8 DCT blocks are computed on the LH sub-band.</li>
+            <li>Mid-frequency coefficients are modified with the payload.</li>
+            <li>IDCT &rarr; IDWT &rarr; JPEG encode at QF&nbsp;{{ config.JPEG_QUALITY_FACTOR }}.</li>
+            <li>All original EXIF metadata is stripped (social-media simulation).</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const inp = document.getElementById("imageInput");
+  const wrap = document.getElementById("previewWrap");
+  const img = document.getElementById("preview");
+  inp.addEventListener("change", () => {
+    if (inp.files && inp.files[0]) {
+      const reader = new FileReader();
+      reader.onload = e => { img.src = e.target.result; wrap.classList.remove("d-none"); };
+      reader.readAsDataURL(inp.files[0]);
+    }
+  });
+  document.getElementById("uploadForm").addEventListener("submit", () => {
+    const btn = document.getElementById("submitBtn");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Embedding watermark…';
+  });
+</script>
+{% endblock %}

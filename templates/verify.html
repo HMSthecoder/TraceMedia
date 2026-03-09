@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Forensic Verification – TraceMedia{% endblock %}
+{% block content %}
+<h3 class="mb-4"><i class="bi bi-search text-info me-2"></i>Forensic Verification Portal</h3>
+<div class="row g-4">
+  <!-- Upload suspect -->
+  <div class="col-lg-5">
+    <div class="card bg-dark border-secondary shadow">
+      <div class="card-body p-4">
+        <h5 class="mb-3">Upload Suspect Image</h5>
+        <p class="text-secondary small">
+          The blind DWT-DCT extractor will recover the embedded User&nbsp;ID
+          without needing the original cover image.
+        </p>
+        <form method="POST" enctype="multipart/form-data" id="verifyForm">
+          <div class="mb-3">
+            <input type="file" name="suspect" class="form-control" accept="image/*" required />
+          </div>
+          <button type="submit" class="btn btn-warning w-100 fw-semibold" id="verifyBtn">
+            <i class="bi bi-fingerprint me-1"></i>Extract Watermark
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Result card -->
+    {% if result %}
+    <div class="card bg-dark border-info shadow mt-3">
+      <div class="card-body p-4">
+        <h5 class="text-info mb-3"><i class="bi bi-check-circle-fill me-1"></i>Extraction Result</h5>
+        {% if result.image_url %}
+        <img src="{{ result.image_url }}" class="img-fluid rounded mb-3 border border-secondary"
+             style="max-height:200px" />
+        {% endif %}
+        <table class="table table-sm table-dark mb-0">
+          <tr><th class="text-secondary">File</th><td>{{ result.filename }}</td></tr>
+          <tr><th class="text-secondary">Extracted&nbsp;User&nbsp;ID</th>
+              <td><span class="badge bg-info text-dark fs-6">{{ result.extracted_uid }}</span></td></tr>
+          <tr><th class="text-secondary">Traced&nbsp;User</th>
+              <td><strong>{{ result.username }}</strong></td></tr>
+          <tr><th class="text-secondary">NCC&nbsp;Confidence</th>
+              <td>{{ "%.4f"|format(result.confidence) }}</td></tr>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- History -->
+  <div class="col-lg-7">
+    <div class="card bg-dark border-secondary shadow">
+      <div class="card-body p-4">
+        <h5 class="mb-3">Verification History</h5>
+        {% if verifications %}
+        <div class="table-responsive">
+          <table class="table table-sm table-dark table-hover align-middle mb-0">
+            <thead>
+              <tr>
+                <th>#</th><th>File</th><th>Extracted&nbsp;UID</th>
+                <th>Confidence</th><th>Admin</th><th>Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for v in verifications %}
+              <tr>
+                <td>{{ v['id'] }}</td>
+                <td class="text-truncate" style="max-width:160px" title="{{ v['filename'] }}">{{ v['filename'] }}</td>
+                <td><span class="badge bg-info text-dark">{{ v['extracted_uid'] }}</span></td>
+                <td>{{ "%.4f"|format(v['confidence']) }}</td>
+                <td>{{ v['admin_name'] }}</td>
+                <td class="small text-secondary">{{ v['verified_at'][:16] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-secondary mb-0">No verifications yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById("verifyForm").addEventListener("submit", () => {
+    const btn = document.getElementById("verifyBtn");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Extracting…';
+  });
+</script>
+{% endblock %}
